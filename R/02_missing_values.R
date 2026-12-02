@@ -594,6 +594,42 @@ write.csv(
                           ## MISSING VALUE INVESTIGATION by Member 2- Savindu
 
 
+#-----------------------------------------------------------------------------
+# Create missing value treatment recommendations
+missing_value_treatment_recommendations <- data.frame(
+  Column = c(
+    "Price Per Unit",
+    "Quantity",
+    "Total Spent",
+    "Item",
+    "Discount Applied"
+  ),
+  
+  Missing_Count = c(
+    609, 604, 604, 1213, 4199
+  ),
+  
+  Recommended_Treatment = c(
+    "Investigate logical recovery using Total Spent / Quantity. Subject to group approval.",
+    "Do not estimate without reliable supporting transaction information.",
+    "Do not calculate without reliable Quantity information and an approved business rule.",
+    "Do not assign an Item based only on Category. Investigate another reliable source.",
+    "Preserve as missing unless reliable supporting evidence becomes available."
+  ),
+  
+  stringsAsFactors = FALSE
+)
+
+# Save recommendations as CSV
+write.csv(
+  missing_value_treatment_recommendations,
+  "report/missing_value_treatment_recommendations.csv",
+  row.names = FALSE
+)
+
+# Display recommendations
+print(missing_value_treatment_recommendations)
+
 
 
 
