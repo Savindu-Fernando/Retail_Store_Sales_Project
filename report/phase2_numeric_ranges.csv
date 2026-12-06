@@ -1,0 +1,4 @@
+"Variable","Min","Max","Mean","Std_Dev","Range_Width"
+"price_per_unit",5,41,23.37,10.74,36
+"quantity",1,10,5.54,2.86,9
+"total_spent",5,410,129.65,94.75,405
