@@ -100,7 +100,48 @@ class(raw_data$quantity)
 class(raw_data$total_spent)
 
 
+#####
+standardise_data <- function(data) {
+  
+#replace blank text values
+character_columns <- names(data)[
+  sapply(data, is.character)
+  ]
+  
+for (column in character_columns) {
+  blank_values <- !is.na(data[[column]]) &
+  trimws(data[[column]]) == ""
+    
+  data[[column]][blank_values] <- NA
+  }
+  
+#convert categorical columns into factors
+data$category <- as.factor(data$category)
+data$item <- as.factor(data$item)
+data$payment_method <- as.factor(data$payment_method)
+data$location <- as.factor(data$location)
+  
+#convert transaction date into date format
+data$transaction_date <- as.Date(
+  data$transaction_date,
+  format = "%Y-%m-%d"
+  )
+  
+#convert discount_applied into logical values
+data$discount_applied <- dplyr::case_when(
+ tolower(data$discount_applied) == "true" ~ TRUE,
+ tolower(data$discount_applied) == "false" ~ FALSE,
+   TRUE ~ NA
+  )
+  
+  return(data)
+}
 
+
+standardised_data <- standardise_data(working_data)
+str(standardised_data)
+
+colSums(is.na(standardised_data))
 
 
 
