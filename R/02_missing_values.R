@@ -223,4 +223,54 @@ head(potential_quantity_recovery)
 
 # Investigate discount information
 #---------------------------------
-table(raw_data$discount_applied, useNA = "ifany")
+table(raw_data$discount_applied, useNA = "ifany") 
+
+
+
+#------------------------------------------------------------------------------
+#### Phase 3 ###
+#Numerical Missing Value Treatment
+#----------------------------------
+
+handle_missing_values <- function(data) {
+  recoverable_price <- is.na(data$price_per_unit) &
+    !is.na(data$total_spent) &
+    !is.na(data$quantity) &
+    data$quantity != 0
+  
+  data$price_per_unit[recoverable_price] <-
+    data$total_spent[recoverable_price] /
+    data$quantity[recoverable_price]
+  
+  cat(
+    "Prices recovered:",
+    sum(recoverable_price),
+    "\n"
+  )
+  
+  cat(
+    "Missing prices remaining:",
+    sum(is.na(data$price_per_unit)),
+    "\n"
+  )
+  
+  cat(
+    "Missing quantities remaining:",
+    sum(is.na(data$quantity)),
+    "\n"
+  )
+  
+  cat(
+    "Missing total_spent remaining:",
+    sum(is.na(data$total_spent)),
+    "\n"
+  )
+  
+  return(data)
+}
+
+# Test the function on a working copy
+working_data <- raw_data
+
+test_data <- handle_missing_values(working_data)
+
