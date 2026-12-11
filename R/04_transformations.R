@@ -128,3 +128,49 @@ hist(
   main = "Log Transformed Total Spent"
 )
 
+
+#---------------------------------------------------------
+#phase3
+#IQR Outlier Investigation
+
+#---------------------------------------------------------
+numeric_columns <- c(
+  "price_per_unit",
+  "quantity",
+  "total_spent"
+)
+
+outlier_summary <- data.frame()
+
+for (column in numeric_columns) {
+  
+  values <- raw_data[[column]]
+  
+  Q1 <- quantile(values, 0.25, na.rm = TRUE)
+  Q3 <- quantile(values, 0.75, na.rm = TRUE)
+  
+  IQR_value <- IQR(values, na.rm = TRUE)
+  
+  lower_bound <- Q1 - 1.5 * IQR_value
+  
+  upper_bound <- Q3 + 1.5 * IQR_value
+  
+  outlier_count <- sum(
+    values < lower_bound | values > upper_bound,
+    na.rm = TRUE
+  )
+  
+  outlier_summary <- rbind(
+    outlier_summary,
+    data.frame(
+      Variable = column,
+      Lower_Bound = lower_bound,
+      Upper_Bound = upper_bound,
+      Outlier_Count = outlier_count
+    )
+  )
+}
+
+print(outlier_summary)
+View(outlier_summary)
+
