@@ -1,0 +1,6 @@
+"Column","Missing_Count","Recommended_Treatment"
+"Price Per Unit",609,"Investigate logical recovery using Total Spent / Quantity. Subject to group approval."
+"Quantity",604,"Do not estimate without reliable supporting transaction information."
+"Total Spent",604,"Do not calculate without reliable Quantity information and an approved business rule."
+"Item",1213,"Do not assign an Item based only on Category. Investigate another reliable source."
+"Discount Applied",4199,"Preserve as missing unless reliable supporting evidence becomes available."
