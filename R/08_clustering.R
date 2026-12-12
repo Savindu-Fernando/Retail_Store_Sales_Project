@@ -141,3 +141,4 @@ write.csv(
   "report/clustering_summary.csv",
   row.names = FALSE
 )
+summary(numeric_data)
