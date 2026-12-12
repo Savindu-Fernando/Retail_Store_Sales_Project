@@ -1,116 +1,95 @@
-install.packages("tidyverse")
-install.packages("janitor")
-install.packages("skimr")
-install.packages("naniar")
-
+# 1. Load Libraries
 library(tidyverse)
 library(janitor)
-library(skimr)
-library(naniar)
 
-raw_data <- read.csv(
-  "data/retail_raw.csv"
-  )
 
-# Convert column names into a consistent format
+# 2. Load Cleaned Dataset
+cleaned_data <- read.csv("data/retail_clean.csv")
 
-raw_data <- janitor::clean_names(raw_data)
+cleaned_data <- janitor::clean_names(cleaned_data)
 
-# VARIABLE IDENTIFY
-# Numerical Columns identify
 
-numeric_columns <- names(
-  raw_data[
-    sapply(raw_data, is.numeric)
-    
-  ]
-)
+# 3. Identify Numerical and Categorical Variables
+numeric_columns <- names(cleaned_data[sapply(cleaned_data, is.numeric)])
 
-# Categorical columns identtify
+categorical_columns <- names(cleaned_data[sapply(cleaned_data,function(x) {is.character(x) || is.factor(x)})])
+  
+cat("\nNumerical Variables:\n")
 
-categorical_columns <- names(
-  raw_data[
-    sapply(raw_data, function(x){
-      is.character(x) || is.factor(x)
-    })
-  ]
-)
-
-# Display results
-
-cat("Numerical Columns:\n")
 print(numeric_columns)
 
-cat("\nCategorical columns:\n")
+cat("Categorical Variables:\n")
 print(categorical_columns)
 
-# COUNT UNIQUE VALUES
 
-unique_counts <- sapply(
-  raw_data,
-  function(x) {
-    length(unique(x))
-  }
-)
-
-print(unique_counts)
-
-# INSPECT CATEGORICAL VALUES
-
-# Available product categories
-unique(raw_data$category)
-
-# Available payment methods
-unique(raw_data$payment_method)
-
-# Available location
-unique(raw_data$location)
-
-
-# NUMERICAL VALUE RANGES
-
-# Summary of numerical columns
-
-summary(
-  raw_data[
-    numeric_columns
-  ]
-)
-
-
-# VARIABLE PREPARATION REPORT
-
-preparation_report <- data.frame(
+# 4. Convert Categorical Variables into Factors
+prepared_data <- cleaned_data %>% mutate(across(all_of(categorical_columns),as.factor))
   
-  variable = c(
-    "category",
-    "payment_method",
-    "location",
-    "price_per_unit",
-    "quantity",
-    "total_spent",
-    "customer_id",
-    "transaction_id"
     
-  ),
-  
-  preparation = c(
-    "Investigate One-Hot Encoding",
-    "Investigate One-Hot Encoding",
-    "Investigate One-Hot Encoding",
-    "Investigate Scaling",
-    "Investigate Scaling",
-    "Investigate Scaling",
-    "Identifier - Exclude from ordinary predictors",
-    "Identifier - Exclude from ordinary predictors"
-    
-  )
+# 5. One-Hot Encoding
+categorical_variables <- c("category","payment_method","location")
+
+encoding_data <- prepared_data %>% select(any_of(categorical_variables))
+
+encoded_data <- model.matrix(~ . - 1,data = encoding_data)
+
+encoded_data <- as.data.frame(encoded_data)
+
+# 6. Scale Numerical Variables
+numerical_variables <- c(
+  "price_per_unit",
+  "quantity",
+  "total_spent"
 )
-print(preparation_report)
+
+scaling_data <- prepared_data %>% select(all_of(numerical_variables))
+
+scaled_data <- as.data.frame(scale(scaling_data))
+
+
+# 7. Combine Encoded and Scaled Variables
+model_prepared_data <- bind_cols(scaled_data,encoded_data)
+
+
+# 8. Display Prepared Dataset
+cat("\nPrepared Dataset Structure:\n")
+
+str(model_prepared_data)
+
+cat("\nPrepared Dataset Dimensions:\n")
+
+print(dim(model_prepared_data))
+
+
+# 9. Save Prepared Dataset
+write.csv(model_prepared_data,"data/model_prepared.csv",row.names = FALSE)
+
+
+# 10. Save Encoding and Scaling Information
+encoding_report <- data.frame(Encoded_Variable = colnames(encoded_data))
 
 write.csv(
-  preparation_report,
-  "report/preprocessing_proposal.csv",
+  encoding_report,
+  "report/encoding_report.csv",
   row.names = FALSE
-  
+)
+
+scaling_report <- data.frame(
+  Variable = numerical_variables,
+  Mean = sapply(
+    scaling_data,
+    mean,
+    na.rm = TRUE
+  ),
+  Standard_Deviation = sapply(
+    scaling_data,
+    sd,
+    na.rm = TRUE
+  )
+)
+
+write.csv(
+  scaling_report,
+  "report/scaling_report.csv",
+  row.names = FALSE
 )
